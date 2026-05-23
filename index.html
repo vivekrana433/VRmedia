@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR media — Performance Marketing & IT Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#05050A;--ink2:#0C0C14;--ink3:#121220;
+  --gold:#C9A84C;--gold2:#E8C97A;--gold3:#f0d98a;
+  --gold-dim:rgba(201,168,76,0.12);--gold-border:rgba(201,168,76,0.22);
+  --white:#F7F5F0;--off:#E8E4DA;
+  --muted:rgba(247,245,240,0.45);--muted2:rgba(247,245,240,0.2);
+  --glass:rgba(255,255,255,0.03);--gb:rgba(255,255,255,0.07);
+}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--white);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur,#cur-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cur{width:7px;height:7px;background:var(--gold);transition:transform .1s}
+#cur-ring{width:38px;height:38px;border:1px solid rgba(201,168,76,.5);transition:all .16s ease}
+body.link-hover #cur{transform:translate(-50%,-50%) scale(2.5);background:transparent;border:1px solid var(--gold)}
+body.link-hover #cur-ring{transform:translate(-50%,-50%) scale(1.5);opacity:.4}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:26px 60px;display:flex;align-items:center;justify-content:space-between;transition:all .4s}
+nav.solid{background:rgba(5,5,10,.96);backdrop-filter:blur(24px);padding:18px 60px;border-bottom:1px solid var(--gb)}
+.logo-link{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--white);text-decoration:none;letter-spacing:.3px;cursor:none}
+.logo-link em{color:var(--gold);font-style:normal}
+.nav-ul{display:flex;gap:36px;list-style:none}
+.nav-ul a{color:var(--muted);font-size:12px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:color .3s;cursor:none;position:relative}
+.nav-ul a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+.nav-ul a:hover,.nav-ul a.active-link{color:var(--white)}
+.nav-ul a:hover::after,.nav-ul a.active-link::after{width:100%}
+.nav-cta{border:1px solid var(--gold-border);color:var(--gold);background:var(--gold-dim);padding:11px 26px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:none;transition:all .3s;text-decoration:none}
+.nav-cta:hover{background:var(--gold);color:var(--ink)}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:none;padding:4px}
+.nav-hamburger span{display:block;width:24px;height:1px;background:var(--white);transition:all .3s}
+.mob-menu{display:none;position:fixed;inset:0;background:var(--ink2);z-index:490;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mob-menu.open{display:flex}
+.mob-menu a{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--muted);text-decoration:none;cursor:none;transition:color .3s}
+.mob-menu a:hover{color:var(--gold)}
+
+/* ── BUTTONS ── */
+.btn-gold{background:var(--gold);color:var(--ink);padding:15px 36px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:none;transition:all .3s;text-decoration:none;display:inline-block}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px)}
+.btn-out{border:1px solid rgba(247,245,240,.15);color:var(--white);padding:15px 36px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;background:transparent;cursor:none;transition:all .3s;text-decoration:none;display:inline-block}
+.btn-out:hover{border-color:var(--gold-border);color:var(--gold)}
+
+/* ══════════════════════════════════
+   HOME PAGE
+══════════════════════════════════ */
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:120px 60px 80px;position:relative;overflow:hidden;gap:60px}
+
+/* animated background */
+.hero-canvas{position:absolute;inset:0;z-index:0}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orb-drift 8s ease-in-out infinite alternate}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,.12) 0%,transparent 70%);right:0;top:10%;animation-duration:9s}
+.orb2{width:300px;height:300px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);left:10%;bottom:5%;animation-duration:7s;animation-delay:-3s}
+.orb3{width:200px;height:200px;background:radial-gradient(circle,rgba(232,201,122,.06) 0%,transparent 70%);right:20%;top:60%;animation-duration:11s;animation-delay:-5s}
+@keyframes orb-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,-40px) scale(1.1)}}
+
+.hero-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.035) 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 0%,transparent 100%)}
+
+/* floating particles */
+.particles{position:absolute;inset:0;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:var(--gold);border-radius:50%;opacity:0;animation:particle-float linear infinite}
+@keyframes particle-float{0%{opacity:0;transform:translateY(0) scale(0)}20%{opacity:.6}80%{opacity:.3}100%{opacity:0;transform:translateY(-120px) scale(1.5)}}
+
+.hero-left{position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:32px;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-badge::before{content:'';width:28px;height:1px;background:var(--gold)}
+.hero-badge-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,5.5vw,86px);font-weight:300;line-height:.93;letter-spacing:-2px;opacity:0;animation:fadeUp 1s .5s forwards}
+.hero h1 .line-gold{color:var(--gold);font-weight:600;display:block}
+.hero h1 .line-out{-webkit-text-stroke:1px rgba(247,245,240,.2);color:transparent;display:block}
+.hero-sub{font-size:15px;color:var(--muted);line-height:1.95;max-width:420px;margin:32px 0 40px;font-weight:300;opacity:0;animation:fadeUp 1s .75s forwards}
+.hero-sub strong{color:var(--white);font-weight:500}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp 1s .95s forwards}
+.hero-trust{display:flex;align-items:center;gap:16px;margin-top:36px;opacity:0;animation:fadeUp 1s 1.15s forwards}
+.trust-ava-group{display:flex}
+.trust-ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:var(--ink);margin-left:-10px;flex-shrink:0}
+.trust-ava:first-child{margin-left:0}
+.trust-text{font-size:12px;color:var(--muted)}
+.trust-text strong{color:var(--white);display:block;font-size:13px}
+
+/* hero right — visual panel */
+.hero-right{position:relative;z-index:2;opacity:0;animation:fadeLeft 1.1s .6s forwards}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.hero-visual{position:relative;height:520px}
+.hv-main{position:absolute;inset:0;background:var(--ink3);border:1px solid var(--gb);overflow:hidden}
+.hv-main::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hv-glow{position:absolute;width:300px;height:300px;background:radial-gradient(circle,rgba(201,168,76,.15) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glow-pulse 3s ease-in-out infinite alternate}
+@keyframes glow-pulse{from{transform:translate(-50%,-50%) scale(.9);opacity:.6}to{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+
+/* animated chart inside hero */
+.hv-chart{position:absolute;bottom:40px;left:32px;right:32px}
+.hv-chart-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:100px}
+.bar{flex:1;background:linear-gradient(0deg,rgba(201,168,76,.6),rgba(232,201,122,.3));border-radius:2px 2px 0 0;transform-origin:bottom;animation:bar-grow 1.2s cubic-bezier(.34,1.56,.64,1) forwards;transform:scaleY(0)}
+.bar:nth-child(1){height:40%;animation-delay:.8s}
+.bar:nth-child(2){height:65%;animation-delay:.9s}
+.bar:nth-child(3){height:50%;animation-delay:1s}
+.bar:nth-child(4){height:80%;animation-delay:1.1s}
+.bar:nth-child(5){height:60%;animation-delay:1.2s}
+.bar:nth-child(6){height:90%;animation-delay:1.3s}
+.bar:nth-child(7){height:75%;animation-delay:1.4s}
+.bar:nth-child(8){height:100%;animation-delay:1.5s;background:linear-gradient(0deg,var(--gold),var(--gold2))}
+@keyframes bar-grow{to{transform:scaleY(1)}}
+.chart-labels{display:flex;gap:8px;margin-top:8px}
+.chart-labels span{flex:1;font-size:9px;color:var(--muted);text-align:center;letter-spacing:.5px}
+
+/* metric cards floating */
+.hv-metric{position:absolute;background:rgba(12,12,20,.92);border:1px solid var(--gold-border);backdrop-filter:blur(16px);padding:14px 18px;animation:float-card 4s ease-in-out infinite alternate}
+.hv-m1{top:28px;left:28px;animation-delay:0s}
+.hv-m2{top:28px;right:28px;animation-delay:-2s}
+.hv-m3{top:50%;left:28px;transform:translateY(-50%);animation-delay:-1s}
+@keyframes float-card{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.hvm-num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--gold);line-height:1}
+.hvm-num sup{font-size:13px;vertical-align:super;color:var(--gold2)}
+.hvm-label{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:3px}
+
+/* decorative lines on visual */
+.hv-deco{position:absolute;border:1px solid rgba(201,168,76,.08)}
+.hv-deco1{top:20px;left:20px;right:20px;bottom:20px}
+.hv-deco2{top:36px;left:36px;right:36px;bottom:36px}
+
+/* hero stats bottom */
+.hero-stats-bar{background:var(--ink2);border-top:1px solid var(--gb);padding:28px 60px;display:flex;gap:0;position:relative;z-index:2}
+.hstat{flex:1;padding:0 40px;border-right:1px solid var(--gb);text-align:center}
+.hstat:last-child{border-right:none}
+.hstat-num{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;line-height:1;color:var(--white)}
+.hstat-num sup{font-size:18px;color:var(--gold);vertical-align:super}
+.hstat-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* TICKER */
+.ticker{padding:16px 0;border-top:1px solid var(--gold-border);border-bottom:1px solid var(--gold-border);overflow:hidden;background:rgba(201,168,76,.025)}
+.t-track{display:inline-flex;animation:tick 32s linear infinite;white-space:nowrap}
+.t-item{display:inline-flex;align-items:center;gap:28px;padding:0 28px;font-size:10px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.t-dot{color:var(--gold)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ABOUT SECTION */
+.section{padding:110px 60px}
+.sec-inner{max-width:1200px;margin:0 auto}
+.sl{font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.sl::before{content:'';width:22px;height:1px;background:var(--gold)}
+.st{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,60px);font-weight:300;line-height:1.05;letter-spacing:-1px}
+.st strong{font-weight:600}
+.st .dim{color:var(--muted2)}
+.sep{height:1px;background:var(--gb)}
+
+/* about grid */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:72px}
+.ab-left p{font-size:15px;color:var(--muted);line-height:2;font-weight:300;margin-top:28px}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gb);border:1px solid var(--gb);margin-top:40px}
+.pill{background:var(--ink2);padding:22px 20px;transition:background .3s}
+.pill:hover{background:var(--ink3)}
+.pill-ico{font-size:20px;margin-bottom:10px}
+.pill h4{font-size:13px;font-weight:600;color:var(--white);margin-bottom:5px}
+.pill p{font-size:12px;color:var(--muted);line-height:1.7}
+.about-card{background:var(--ink3);border:1px solid var(--gb);padding:44px;position:relative;overflow:hidden}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.a-badge{display:inline-block;border:1px solid var(--gold-border);color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;margin-bottom:24px}
+.about-card p{font-size:15px;color:rgba(247,245,240,.68);line-height:2;font-weight:300}
+.a-metrics{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--gb)}
+.am .mn{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--gold)}
+.am .ml{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:3px}
+.a-float{position:absolute;bottom:-14px;right:-14px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:12px 20px}
+
+/* SERVICES */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gb);border:1px solid var(--gb);margin-top:64px}
+.sc{background:var(--ink2);padding:44px 36px;position:relative;transition:background .4s;overflow:hidden}
+.sc:hover{background:var(--ink3)}
+.sc::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
+.sc:hover::after{width:100%}
+.sc-n{font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:28px;display:block}
+.sc h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin-bottom:14px;line-height:1.2}
+.sc p{font-size:13px;color:var(--muted);line-height:1.85;font-weight:300}
+.sc-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
+.sc-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-border);padding:4px 11px;background:var(--gold-dim)}
+.sc-arr{position:absolute;top:40px;right:36px;width:32px;height:32px;border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;opacity:0;transition:opacity .3s,transform .3s;transform:translate(-4px,4px)}
+.sc:hover .sc-arr{opacity:1;transform:none}
+
+/* PROCESS */
+.proc-bg{background:var(--ink2)}
+.proc-timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:72px;position:relative}
+.proc-timeline::before{content:'';position:absolute;top:30px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,var(--gold-border),rgba(201,168,76,.4),var(--gold-border))}
+.ps{padding:0 24px;position:relative;z-index:1}
+.ps-dot{width:60px;height:60px;border-radius:50%;border:1px solid var(--gold-border);background:var(--ink2);display:flex;align-items:center;justify-content:center;margin-bottom:28px;transition:all .3s}
+.ps:hover .ps-dot{background:var(--gold-dim);border-color:var(--gold)}
+.ps-dot span{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--gold)}
+.ps h4{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:10px}
+.ps p{font-size:13px;color:var(--muted);line-height:1.85;font-weight:300}
+
+/* RESULTS */
+.res-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:72px}
+.rb{background:var(--ink2);border:1px solid var(--gb);padding:52px 48px;position:relative;overflow:hidden;grid-row:span 2}
+.rb::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.r-pill{display:inline-block;background:var(--gold-dim);border:1px solid var(--gold-border);color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;margin-bottom:28px}
+.big-fig{font-family:'Cormorant Garamond',serif;font-size:88px;font-weight:300;line-height:.9;letter-spacing:-4px;color:var(--gold)}
+.big-fig sup{font-size:38px;vertical-align:super;color:var(--gold2)}
+.rb h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;margin:18px 0 10px}
+.rb>p{font-size:14px;color:var(--muted);line-height:1.9;font-weight:300}
+.rms{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--gb)}
+.rms-n{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--white)}
+.rms-l{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:3px}
+.rs{background:var(--ink2);border:1px solid var(--gb);padding:36px;transition:all .3s}
+.rs:hover{border-color:var(--gold-border);transform:translateY(-2px)}
+.rs .rt{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:block}
+.rs .rf{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--white);line-height:1;letter-spacing:-1px}
+.rs h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-top:10px}
+.rs p{font-size:12px;color:var(--muted);line-height:1.8;margin-top:6px;font-weight:300}
+
+/* TESTIMONIALS */
+.tc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:72px}
+.tcard{background:var(--ink3);border:1px solid var(--gb);padding:36px;transition:border-color .3s;position:relative}
+.tcard:hover{border-color:var(--gold-border)}
+.tcard::before{content:'\201C';font-family:'Cormorant Garamond',serif;font-size:80px;color:var(--gold);opacity:.12;position:absolute;top:18px;left:28px;line-height:1}
+.tc-stars{color:var(--gold);font-size:11px;letter-spacing:3px;margin-bottom:16px}
+.tcard blockquote{font-size:14px;color:rgba(247,245,240,.68);line-height:1.9;font-weight:300;font-style:italic;position:relative;z-index:1}
+.tc-auth{display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--gb)}
+.tc-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--ink);flex-shrink:0}
+.tc-n{font-weight:500;font-size:14px}
+.tc-r{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* CTA SECTION */
+.cta-sec{background:var(--ink3);border-top:1px solid var(--gold-border);border-bottom:1px solid var(--gold-border);padding:110px 60px;text-align:center;position:relative;overflow:hidden}
+.cta-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(201,168,76,.06) 0%,transparent 70%)}
+.cta-sec h2{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5.5vw,72px);font-weight:300;letter-spacing:-2px;line-height:1.05;position:relative}
+.cta-sec h2 strong{font-weight:600;color:var(--gold)}
+.cta-sec p{color:var(--muted);font-size:16px;margin:22px auto 48px;max-width:460px;line-height:1.9;font-weight:300;position:relative}
+.cta-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;position:relative}
+
+/* FOOTER */
+footer{background:#030307;padding:72px 60px 32px;border-top:1px solid var(--gb)}
+.ft{max-width:1200px;margin:0 auto}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:72px;margin-bottom:56px}
+.fb .logo-link{font-size:22px;display:block;margin-bottom:18px}
+.fb>p{font-size:13px;color:var(--muted);line-height:1.9;max-width:250px;font-weight:300}
+.f-soc{display:flex;gap:8px;margin-top:22px}
+.f-s{width:36px;height:36px;border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-decoration:none;transition:all .3s;font-weight:600;cursor:none}
+.f-s:hover{border-color:var(--gold-border);color:var(--gold);background:var(--gold-dim)}
+.fc h5{font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(247,245,240,.3);margin-bottom:22px}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.fc ul li a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:300;transition:color .3s;cursor:none}
+.fc ul li a:hover{color:var(--white)}
+.f-div{height:1px;background:var(--gb);margin-bottom:28px}
+.f-bot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.f-bot p{font-size:12px;color:rgba(247,245,240,.18);font-weight:300}
+.f-bot .g{color:var(--gold)}
+
+/* ══════════════════════════════════
+   INNER PAGES
+══════════════════════════════════ */
+.inner-hero{padding:160px 60px 80px;background:var(--ink2);border-bottom:1px solid var(--gb);position:relative;overflow:hidden}
+.inner-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(201,168,76,.06) 0%,transparent 70%)}
+.inner-hero-inner{max-width:1200px;margin:0 auto;position:relative}
+.ih-badge{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.ih-badge::before{content:'';width:20px;height:1px;background:var(--gold)}
+.inner-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,5vw,72px);font-weight:300;line-height:1.05;letter-spacing:-1.5px;max-width:700px}
+.inner-hero h1 strong{font-weight:600;color:var(--gold)}
+.inner-hero p{font-size:16px;color:var(--muted);line-height:1.9;max-width:560px;font-weight:300;margin-top:20px}
+.breadcrumb{font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:28px}
+.breadcrumb span{color:var(--gold)}
+
+/* ABOUT PAGE */
+.about-page-section{padding:90px 60px;background:var(--ink)}
+.about-page-section.alt{background:var(--ink2)}
+.about-page-inner{max-width:1200px;margin:0 auto}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.team-card{background:var(--ink2);border:1px solid var(--gb);padding:36px;transition:all .3s;position:relative;overflow:hidden}
+.team-card:hover{border-color:var(--gold-border);transform:translateY(-4px)}
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s}
+.team-card:hover::before{opacity:1}
+.team-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:20px}
+.team-card h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:6px}
+.team-card .role{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.team-card p{font-size:13px;color:var(--muted);line-height:1.8;font-weight:300}
+.values-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:56px}
+.val-card{background:var(--ink3);border:1px solid var(--gb);padding:40px;display:flex;gap:24px;align-items:flex-start;transition:border-color .3s}
+.val-card:hover{border-color:var(--gold-border)}
+.val-ico{width:48px;height:48px;background:var(--gold-dim);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.val-card h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:10px}
+.val-card p{font-size:14px;color:var(--muted);line-height:1.85;font-weight:300}
+
+/* SERVICES PAGE */
+.services-page-inner{max-width:1200px;margin:0 auto}
+.svc-full-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:64px}
+.svc-full-card{background:var(--ink2);border:1px solid var(--gb);padding:48px;position:relative;overflow:hidden;transition:all .3s}
+.svc-full-card:hover{border-color:var(--gold-border);transform:translateY(-3px)}
+.svc-full-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s}
+.svc-full-card:hover::before{opacity:1}
+.sfc-num{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:rgba(201,168,76,.15);position:absolute;top:28px;right:36px;line-height:1;letter-spacing:-2px}
+.sfc-ico{width:52px;height:52px;background:var(--gold-dim);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:24px}
+.svc-full-card h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;margin-bottom:14px}
+.svc-full-card p{font-size:14px;color:var(--muted);line-height:1.9;font-weight:300}
+.svc-features{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.svc-features li{font-size:13px;color:rgba(247,245,240,.65);display:flex;align-items:center;gap:10px;font-weight:300}
+.svc-features li::before{content:'';width:16px;height:1px;background:var(--gold);flex-shrink:0}
+
+/* TECHNOLOGIES PAGE */
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:64px}
+.tech-card{background:var(--ink2);border:1px solid var(--gb);padding:32px 24px;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.tech-card:hover{border-color:var(--gold-border);background:var(--ink3)}
+.tech-ico{font-size:36px;margin-bottom:16px;display:block}
+.tech-card h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:6px}
+.tech-card p{font-size:12px;color:var(--muted);font-weight:300}
+.tech-cat{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:32px;margin-top:0}
+
+/* CONTACT PAGE */
+.contact-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:80px;margin-top:72px;align-items:start}
+.contact-info h3{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:20px}
+.contact-info p{font-size:15px;color:var(--muted);line-height:1.9;font-weight:300}
+.c-detail{display:flex;align-items:flex-start;gap:16px;margin-top:32px;padding:24px;background:var(--ink2);border:1px solid var(--gb);transition:border-color .3s}
+.c-detail:hover{border-color:var(--gold-border)}
+.c-ico{width:40px;height:40px;background:var(--gold-dim);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.c-detail h4{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.c-detail p{font-size:14px;color:var(--muted);font-weight:300;line-height:1.7;margin:0}
+.contact-form{background:var(--ink2);border:1px solid var(--gb);padding:48px;position:relative}
+.contact-form::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-group{margin-bottom:22px}
+.form-group label{display:block;font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--ink3);border:1px solid var(--gb);color:var(--white);padding:14px 16px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;transition:border-color .3s;outline:none;cursor:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold-border)}
+.form-group select option{background:var(--ink3)}
+.form-group textarea{height:120px;resize:vertical}
+.form-note{font-size:12px;color:var(--muted);margin-bottom:20px;font-weight:300}
+
+/* LEGAL PAGES */
+.legal-content{max-width:800px;margin:0 auto;padding:80px 60px}
+.legal-content h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin:40px 0 16px;color:var(--gold)}
+.legal-content h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin:28px 0 12px}
+.legal-content p{font-size:15px;color:rgba(247,245,240,.7);line-height:1.95;font-weight:300;margin-bottom:16px}
+.legal-content ul{list-style:none;margin:0 0 16px;padding-left:0}
+.legal-content ul li{font-size:15px;color:rgba(247,245,240,.7);line-height:1.9;font-weight:300;padding:6px 0;padding-left:20px;position:relative}
+.legal-content ul li::before{content:'—';color:var(--gold);position:absolute;left:0;font-size:12px}
+.legal-content .last-updated{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:40px}
+
+/* SCROLL REVEAL */
+.sr{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.sr.v{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  nav{padding:22px 32px}
+  nav.solid{padding:16px 32px}
+  .hero{grid-template-columns:1fr;padding:120px 32px 60px;gap:48px}
+  .hero-right{order:-1}
+  .hero-visual{height:320px}
+  .hero-stats-bar{padding:24px 32px;flex-wrap:wrap}
+  .section,.about-page-section{padding:80px 32px}
+  .inner-hero{padding:140px 32px 70px}
+  .legal-content{padding:60px 32px}
+  .about-grid,.contact-layout{grid-template-columns:1fr;gap:48px}
+  .svc-grid,.svc-full-grid{grid-template-columns:1fr 1fr}
+  .tc-grid{grid-template-columns:1fr 1fr}
+  .res-layout{grid-template-columns:1fr}
+  .rb{grid-row:auto}
+  .proc-timeline{grid-template-columns:1fr 1fr;gap:40px}
+  .proc-timeline::before{display:none}
+  .team-grid,.tech-grid{grid-template-columns:1fr 1fr}
+  .ft-top{grid-template-columns:1fr 1fr;gap:40px}
+  .cta-sec,.footer{padding:80px 32px}
+  footer{padding:60px 32px 28px}
+}
+@media(max-width:768px){
+  nav{padding:18px 20px}
+  .nav-ul,.nav-cta{display:none}
+  .nav-hamburger{display:flex}
+  .svc-grid,.svc-full-grid,.tc-grid,.team-grid,.tech-grid,.values-grid,.form-row{grid-template-columns:1fr}
+  .proc-timeline{grid-template-columns:1fr}
+  .hero{padding:100px 20px 40px}
+  .section{padding:64px 20px}
+  .about-page-section{padding:64px 20px}
+  .inner-hero{padding:120px 20px 60px}
+  .legal-content{padding:60px 20px}
+  .cta-sec{padding:72px 20px}
+  footer{padding:48px 20px 24px}
+  .ft-top{grid-template-columns:1fr}
+  .hero-stats-bar{padding:20px}
+  .hstat{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#" onclick="nav('home');closeMob()">Home</a>
+  <a href="#" onclick="nav('about');closeMob()">About</a>
+  <a href="#" onclick="nav('services');closeMob()">Services</a>
+  <a href="#" onclick="nav('technologies');closeMob()">Technologies</a>
+  <a href="#" onclick="nav('contact');closeMob()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo-link" onclick="nav('home');return false">VRmedia<em>.</em></a>
+  <ul class="nav-ul">
+    <li><a href="#" onclick="nav('home');return false" data-page="home">Home</a></li>
+    <li><a href="#" onclick="nav('about');return false" data-page="about">About</a></li>
+    <li><a href="#" onclick="nav('services');return false" data-page="services">Services</a></li>
+    <li><a href="#" onclick="nav('technologies');return false" data-page="technologies">Technologies</a></li>
+    <li><a href="#" onclick="nav('contact');return false" data-page="contact">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta" onclick="nav('contact');return false">Free Audit</a>
+  <div class="nav-hamburger" id="hambBtn" onclick="toggleMob()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-canvas">
+      <div class="hero-orb orb1"></div>
+      <div class="hero-orb orb2"></div>
+      <div class="hero-orb orb3"></div>
+      <div class="hero-grid-lines"></div>
+      <div class="particles" id="particles"></div>
+    </div>
+
+    <div class="hero-left">
+      <div class="hero-badge"><div class="hero-badge-dot"></div>Chandigarh · Pan India · Since 2019</div>
+      <h1>
+        We Build.<br>
+        <span class="line-gold">We Market.</span>
+        <span class="line-out">You Grow.</span>
+      </h1>
+      <p class="hero-sub">Full-stack <strong>IT Solutions</strong> meets <strong>Performance Marketing</strong> — one agency that builds your digital product and scales it with data-driven precision.</p>
+      <div class="hero-btns">
+        <a href="#" class="btn-gold" onclick="nav('contact');return false">Start Your Project</a>
+        <a href="#" class="btn-out" onclick="nav('services');return false">Explore Services</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-ava-group">
+          <div class="trust-ava">GS</div>
+          <div class="trust-ava">AB</div>
+          <div class="trust-ava">NA</div>
+          <div class="trust-ava">JP</div>
+        </div>
+        <div class="trust-text">
+          <strong>180+ Happy Clients</strong>
+          ★★★★★ Rated across Tricity & India
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="hv-main">
+          <div class="hv-deco hv-deco1"></div>
+          <div class="hv-deco hv-deco2"></div>
+          <div class="hv-glow"></div>
+          <div class="hv-metric hv-m1">
+            <div class="hvm-num">4.8<sup>×</sup></div>
+            <div class="hvm-label">Avg. ROAS</div>
+          </div>
+          <div class="hv-metric hv-m2">
+            <div class="hvm-num">₹82</div>
+            <div class="hvm-label">Cost / Lead</div>
+          </div>
+          <div class="hv-metric hv-m3">
+            <div class="hvm-num">340<sup>+</sup></div>
+            <div class="hvm-label">Monthly Leads</div>
+          </div>
+          <div class="hv-chart">
+            <div class="hv-chart-title">Campaign Performance — Last 8 Months</div>
+            <div class="chart-bars">
+              <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+              <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+              <div class="bar"></div><div class="bar"></div>
+            </div>
+            <div class="chart-labels">
+              <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+              <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hero-stats-bar">
+    <div class="hstat"><div class="hstat-num">180<sup>+</sup></div><div class="hstat-lbl">Projects Delivered</div></div>
+    <div class="hstat"><div class="hstat-num">98<sup>%</sup></div><div class="hstat-lbl">Client Satisfaction</div></div>
+    <div class="hstat"><div class="hstat-num">5<sup>+</sup></div><div class="hstat-lbl">Years Active</div></div>
+    <div class="hstat"><div class="hstat-num">₹2<sup>Cr+</sup></div><div class="hstat-lbl">Ad Spend Managed</div></div>
+  </div>
+
+  <div class="ticker">
+    <div class="t-track">
+      <div class="t-item">Google Ads <span class="t-dot">◆</span></div><div class="t-item">Meta Ads <span class="t-dot">◆</span></div><div class="t-item">Lead Generation <span class="t-dot">◆</span></div><div class="t-item">Web Development <span class="t-dot">◆</span></div><div class="t-item">App Development <span class="t-dot">◆</span></div><div class="t-item">SEO <span class="t-dot">◆</span></div><div class="t-item">UI/UX Design <span class="t-dot">◆</span></div><div class="t-item">E-Commerce <span class="t-dot">◆</span></div><div class="t-item">Social Media <span class="t-dot">◆</span></div>
+      <div class="t-item">Google Ads <span class="t-dot">◆</span></div><div class="t-item">Meta Ads <span class="t-dot">◆</span></div><div class="t-item">Lead Generation <span class="t-dot">◆</span></div><div class="t-item">Web Development <span class="t-dot">◆</span></div><div class="t-item">App Development <span class="t-dot">◆</span></div><div class="t-item">SEO <span class="t-dot">◆</span></div><div class="t-item">UI/UX Design <span class="t-dot">◆</span></div><div class="t-item">E-Commerce <span class="t-dot">◆</span></div><div class="t-item">Social Media <span class="t-dot">◆</span></div>
+    </div>
+  </div>
+
+  <!-- ABOUT SNIPPET -->
+  <section class="section" style="background:var(--ink2)">
+    <div class="sec-inner">
+      <div class="about-grid">
+        <div>
+          <div class="sl sr">Who We Are</div>
+          <h2 class="st sr d1">Two Powerhouses.<br><strong>One Agency.</strong><br><span class="dim">Zero Compromise.</span></h2>
+          <p class="sr d2" style="font-size:15px;color:var(--muted);line-height:2;font-weight:300;margin-top:24px">VR Media blends cutting-edge IT development with data-driven performance marketing. We build the technology your business needs — then drive real customers to it.</p>
+          <div class="pillars sr d3">
+            <div class="pill"><div class="pill-ico">⚙️</div><h4>Full-Stack IT</h4><p>Web, mobile & custom software.</p></div>
+            <div class="pill"><div class="pill-ico">📈</div><h4>Performance Ads</h4><p>ROI-driven Google & Meta campaigns.</p></div>
+            <div class="pill"><div class="pill-ico">🎯</div><h4>Data Strategy</h4><p>Analytics-first, not assumptions.</p></div>
+            <div class="pill"><div class="pill-ico">🤝</div><h4>True Partnership</h4><p>Your growth is our mission.</p></div>
+          </div>
+          <div class="sr d3" style="margin-top:36px">
+            <a href="#" class="btn-gold" onclick="nav('about');return false">Know More About Us</a>
+          </div>
+        </div>
+        <div class="sr d2">
+          <div class="about-card">
+            <div class="a-badge">Chandigarh's Trusted Digital Partner</div>
+            <p>We don't just run ads or build websites in isolation. We architect complete digital ecosystems — from the first line of code to the last conversion — with obsessive focus on measurable outcomes.</p>
+            <p style="margin-top:16px">Serving startups, established businesses, and growing brands across Mohali, Chandigarh, and all of India.</p>
+            <div class="a-metrics">
+              <div class="am"><div class="mn">180+</div><div class="ml">Projects</div></div>
+              <div class="am"><div class="mn">5+</div><div class="ml">Years</div></div>
+              <div class="am"><div class="mn">98%</div><div class="ml">Satisfied</div></div>
+            </div>
+            <div class="a-float">Pan India Reach</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- SERVICES SNIPPET -->
+  <section class="section">
+    <div class="sec-inner">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;margin-bottom:0">
+        <div>
+          <div class="sl sr">What We Do</div>
+          <h2 class="st sr d1">Every Service<br><strong>Your Brand Needs.</strong></h2>
+        </div>
+        <a href="#" class="btn-out sr d2" onclick="nav('services');return false">All Services →</a>
+      </div>
+      <div class="svc-grid">
+        <div class="sc"><span class="sc-n">01</span><div class="sc-arr">↗</div><h3>Google Ads & PPC</h3><p>Capture high-intent buyers. Every rupee managed with precision for maximum ROAS.</p><div class="sc-tags"><span class="sc-tag">Search</span><span class="sc-tag">Shopping</span></div></div>
+        <div class="sc"><span class="sc-n">02</span><div class="sc-arr">↗</div><h3>Meta Ads & Social</h3><p>Facebook & Instagram campaigns engineered for leads and scaled revenue.</p><div class="sc-tags"><span class="sc-tag">Facebook</span><span class="sc-tag">Instagram</span></div></div>
+        <div class="sc"><span class="sc-n">03</span><div class="sc-arr">↗</div><h3>Lead Generation</h3><p>Industry-specific funnels for real estate, education, healthcare and more.</p><div class="sc-tags"><span class="sc-tag">Funnels</span><span class="sc-tag">CRM</span></div></div>
+        <div class="sc"><span class="sc-n">04</span><div class="sc-arr">↗</div><h3>Web & App Dev</h3><p>React, Flutter, Node.js — products built for speed and conversions.</p><div class="sc-tags"><span class="sc-tag">React</span><span class="sc-tag">Flutter</span></div></div>
+        <div class="sc"><span class="sc-n">05</span><div class="sc-arr">↗</div><h3>SEO & Organic</h3><p>Long-term search visibility that compounds month over month.</p><div class="sc-tags"><span class="sc-tag">On-Page</span><span class="sc-tag">Technical</span></div></div>
+        <div class="sc"><span class="sc-n">06</span><div class="sc-arr">↗</div><h3>E-Commerce</h3><p>Complete Shopify & WooCommerce growth support from ads to checkout.</p><div class="sc-tags"><span class="sc-tag">Shopify</span><span class="sc-tag">ROAS</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep"></div>
+
+  <!-- RESULTS -->
+  <section class="section" style="background:var(--ink2)">
+    <div class="sec-inner">
+      <div class="sl sr">Proven Results</div>
+      <h2 class="st sr d1">Numbers That<br><strong>Tell the Story.</strong></h2>
+      <div class="res-layout">
+        <div class="rb sr d1">
+          <div class="r-pill">Case Study — Ayurvedic Brand</div>
+          <div class="big-fig">4.8<sup>×</sup></div>
+          <h3>Return on Ad Spend</h3>
+          <p>Scaled an Ayurvedic wellness brand from zero digital presence to ₹18L/month in verified revenue using a coordinated Google + Meta strategy within 90 days of campaign launch.</p>
+          <div class="rms">
+            <div><div class="rms-n">340+</div><div class="rms-l">Monthly Leads</div></div>
+            <div><div class="rms-n">₹82</div><div class="rms-l">Cost / Lead</div></div>
+            <div><div class="rms-n">90 Days</div><div class="rms-l">Timeline</div></div>
+          </div>
+        </div>
+        <div class="rs sr d2"><span class="rt">E-Commerce · Shopify</span><div class="rf">3.2×</div><h4>Sales Growth in 3 Months</h4><p>Precision Google Shopping + Instagram ads with full funnel optimization.</p></div>
+        <div class="rs sr d3"><span class="rt">Real Estate · Tricity</span><div class="rf">₹12L</div><h4>Saved in Wasted Ad Spend</h4><p>Restructured failing campaigns and doubled qualified inquiry volume in 45 days.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="sec-inner">
+      <div class="sl sr">Client Voices</div>
+      <h2 class="st sr d1">What Our Clients<br><strong>Say About Us.</strong></h2>
+      <div class="tc-grid">
+        <div class="tcard sr"><div class="tc-stars">★ ★ ★ ★ ★</div><blockquote>"Before VRmedia, we were burning money on ads. In 2 months they restructured everything and genuine local inquiries started flowing. They explain clearly and never overpromise."</blockquote><div class="tc-auth"><div class="tc-av">GS</div><div><div class="tc-n">Gurpreet Singh</div><div class="tc-r">Business Owner, Tricity</div></div></div></div>
+        <div class="tcard sr d1"><div class="tc-stars">★ ★ ★ ★ ★</div><blockquote>"Anil Sir personally guided me to build my Ayurvedic brand from strategy to digital marketing. Very practical approach. Strongly recommend to anyone starting out."</blockquote><div class="tc-auth"><div class="tc-av">AB</div><div><div class="tc-n">Aman Bhalla</div><div class="tc-r">Founder, Ayurvedic Brand</div></div></div></div>
+        <div class="tcard sr d2"><div class="tc-stars">★ ★ ★ ★ ★</div><blockquote>"We needed a performance team, not a regular agency. VRmedia delivered quality leads through Meta Ads and improved our conversion rate significantly. Data-driven and practical."</blockquote><div class="tc-auth"><div class="tc-av">NA</div><div><div class="tc-n">Neha Arora</div><div class="tc-r">Marketing Head</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-sec">
+    <h2 class="sr">Ready to Build<br><strong>Something Extraordinary?</strong></h2>
+    <p class="sr d1">Book a free 30-minute strategy call. No pitch. No pressure. Just honest advice on growing your business.</p>
+    <div class="cta-btns sr d2">
+      <a href="https://wa.me/+917876267451" class="btn-gold">Book Free Strategy Call</a>
+      <a href="tel:7876267451" class="btn-out">Call +91 9915996623</a>
+    </div>
+  </section>
+
+  <div id="home-footer"></div>
+</div>
+
+<!-- ══════════════ ABOUT PAGE ══════════════ -->
+<div class="page" id="page-about">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ About Us</span></div>
+      <div class="ih-badge">Our Story</div>
+      <h1>The Agency That <strong>Does Both</strong> — Build & Market.</h1>
+      <p>We are VR Media — a Chandigarh-based digital agency combining full-stack IT expertise with performance marketing intelligence since 2019.</p>
+    </div>
+  </div>
+  <section class="about-page-section">
+    <div class="about-page-inner">
+      <div class="sl sr">Our Mission</div>
+      <h2 class="st sr d1">We Exist to Generate<br><strong>Measurable Growth.</strong></h2>
+      <p class="sr d2" style="font-size:16px;color:var(--muted);line-height:2;font-weight:300;max-width:700px;margin-top:24px">VRmedia Media was founded on a simple belief: businesses deserve a partner who can build their technology AND market it intelligently. Too many agencies do one or the other. We do both — under one roof, with one unified strategy.</p>
+      <p class="sr d3" style="font-size:16px;color:var(--muted);line-height:2;font-weight:300;max-width:700px;margin-top:16px">From a bootstrapped startup in Mohali to serving clients across India, our journey has been defined by one thing: real results for real businesses.</p>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <section class="about-page-section alt">
+    <div class="about-page-inner">
+      <div class="sl sr">Our Values</div>
+      <h2 class="st sr d1">What We Stand For.</h2>
+      <div class="values-grid">
+        <div class="val-card sr"><div class="val-ico">🎯</div><div><h3>Results Over Vanity</h3><p>We measure success in leads, revenue, and ROI — not impressions or followers. Every strategy we build is anchored to your business outcomes.</p></div></div>
+        <div class="val-card sr d1"><div class="val-ico">🔍</div><div><h3>Radical Transparency</h3><p>You see everything — ad spend, performance data, test results. No black boxes. Weekly reports so you always know where your money is going.</p></div></div>
+        <div class="val-card sr d2"><div class="val-ico">⚡</div><div><h3>Speed & Precision</h3><p>We move fast without sacrificing quality. Our agile process means you see progress in weeks, not months, with no compromise on execution standards.</p></div></div>
+        <div class="val-card sr d3"><div class="val-ico">🤝</div><div><h3>Long-Term Partnership</h3><p>We don't just launch campaigns and disappear. We grow with you, continuously optimizing and scaling as your business evolves.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <section class="about-page-section">
+    <div class="about-page-inner">
+      <div class="sl sr">Meet The Team</div>
+      <h2 class="st sr d1">The People Behind<br><strong>Your Growth.</strong></h2>
+      <div class="team-grid">
+        <div class="team-card sr"><div class="team-av">AS</div><h3>Anil Sharma</h3><div class="role">Founder & Growth Strategist</div><p>10+ years in digital marketing. Specialist in Google Ads, business strategy, and scaling brands from 0 to ₹1Cr+ revenue. Personally guides every key client.</p></div>
+        <div class="team-card sr d1"><div class="team-av">PK</div><h3>Priya Kapoor</h3><div class="role">Head of Performance Marketing</div><p>Meta Ads and lead generation expert. Managed ₹2Cr+ in ad spend. Obsessed with CPL optimization and funnel conversion rates.</p></div>
+        <div class="team-card sr d2"><div class="team-av">RV</div><h3>Rahul Verma</h3><div class="role">Lead Full-Stack Developer</div><p>React, Node.js, Flutter specialist. Built 80+ web and mobile applications. Focused on performance, clean code, and conversion-optimized UX.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="cta-sec">
+    <h2 class="sr">Want to Work With Us?</h2>
+    <p class="sr d1">Let's have an honest conversation about your business and how we can help you grow.</p>
+    <div class="cta-btns sr d2">
+      <a href="#" class="btn-gold" onclick="nav('contact');return false">Get in Touch</a>
+    </div>
+  </section>
+  <div id="about-footer"></div>
+</div>
+
+<!-- ══════════════ SERVICES PAGE ══════════════ -->
+<div class="page" id="page-services">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Services</span></div>
+      <div class="ih-badge">What We Offer</div>
+      <h1>Complete <strong>Digital Services</strong> Under One Roof.</h1>
+      <p>From building your product to scaling it with paid traffic — every service you need to grow is handled by one expert team.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="services-page-inner">
+      <div class="sl sr">Performance Marketing</div>
+      <h2 class="st sr d1">Drive Real Revenue,<br><strong>Not Just Clicks.</strong></h2>
+      <div class="svc-full-grid">
+        <div class="svc-full-card sr"><div class="sfc-num">01</div><div class="sfc-ico">🎯</div><h3>Google Ads & PPC Management</h3><p>We manage search, display, shopping, and YouTube campaigns engineered for maximum ROAS. Every campaign is built on data — keyword research, competitor analysis, landing page alignment, and continuous A/B testing.</p><ul class="svc-features"><li>Search, Shopping & Display campaigns</li><li>Smart bidding strategy & budget allocation</li><li>Weekly performance reporting</li><li>Conversion tracking & tag management</li></ul></div>
+        <div class="svc-full-card sr d1"><div class="sfc-num">02</div><div class="sfc-ico">📱</div><h3>Meta Ads (Facebook & Instagram)</h3><p>Creative-led Facebook and Instagram advertising that generates quality leads and drives e-commerce sales. We handle everything from creative strategy to audience segmentation to retargeting funnels.</p><ul class="svc-features"><li>Lead generation & conversion campaigns</li><li>Audience research & lookalike targeting</li><li>Creative strategy & ad copywriting</li><li>Retargeting & funnel optimization</li></ul></div>
+        <div class="svc-full-card sr"><div class="sfc-num">03</div><div class="sfc-ico">⚡</div><h3>Lead Generation Systems</h3><p>End-to-end lead generation for real estate, education, healthcare, finance, and service businesses. We build the entire funnel — from ad to landing page to CRM integration.</p><ul class="svc-features"><li>Custom landing page design & development</li><li>Multi-channel lead capture systems</li><li>CRM setup & lead tracking</li><li>Industry-specific targeting strategies</li></ul></div>
+        <div class="svc-full-card sr d1"><div class="sfc-num">04</div><div class="sfc-ico">🔍</div><h3>SEO & Organic Growth</h3><p>Technical SEO, content strategy, and authority building that compounds over time. We help you own the first page of Google for your most valuable search terms.</p><ul class="svc-features"><li>Technical SEO audit & fixing</li><li>Keyword research & content strategy</li><li>On-page & off-page optimization</li><li>Monthly ranking & traffic reports</li></ul></div>
+      </div>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <section class="section" style="background:var(--ink2)">
+    <div class="services-page-inner">
+      <div class="sl sr">IT & Development</div>
+      <h2 class="st sr d1">Technology Built<br><strong>For Your Business.</strong></h2>
+      <div class="svc-full-grid">
+        <div class="svc-full-card sr"><div class="sfc-num">05</div><div class="sfc-ico">💻</div><h3>Web Development</h3><p>Custom websites and web applications built with React, Next.js, Node.js, and PHP. Performance-first, mobile-optimized, and designed to convert visitors into customers.</p><ul class="svc-features"><li>Business websites & landing pages</li><li>Custom web applications & portals</li><li>WordPress & CMS development</li><li>Speed optimization & Core Web Vitals</li></ul></div>
+        <div class="svc-full-card sr d1"><div class="sfc-num">06</div><div class="sfc-ico">📲</div><h3>Mobile App Development</h3><p>Native iOS, Android, and cross-platform Flutter apps built for scale. From MVP to enterprise-grade — we turn ideas into products users love.</p><ul class="svc-features"><li>Flutter cross-platform development</li><li>Native iOS & Android apps</li><li>UI/UX design & prototyping</li><li>App Store & Play Store publishing</li></ul></div>
+        <div class="svc-full-card sr"><div class="sfc-num">07</div><div class="sfc-ico">🛒</div><h3>E-Commerce Solutions</h3><p>Complete Shopify, WooCommerce, and custom e-commerce development combined with performance marketing for stores that truly scale.</p><ul class="svc-features"><li>Shopify & WooCommerce setup</li><li>Custom e-commerce development</li><li>Payment gateway integration</li><li>Product listing & catalog management</li></ul></div>
+        <div class="svc-full-card sr d1"><div class="sfc-num">08</div><div class="sfc-ico">🎨</div><h3>UI/UX & Brand Design</h3><p>User-centric design that converts. From brand identity to full product design — we create experiences that users love and businesses profit from.</p><ul class="svc-features"><li>Brand identity & logo design</li><li>UI/UX for web & mobile products</li><li>Wireframing & prototyping</li><li>Design systems & guidelines</li></ul></div>
+      </div>
+    </div>
+  </section>
+  <section class="cta-sec">
+    <h2 class="sr">Not Sure Which Service You Need?</h2>
+    <p class="sr d1">Book a free strategy call and we'll tell you exactly what would move the needle for your business.</p>
+    <div class="cta-btns sr d2">
+      <a href="#" class="btn-gold" onclick="nav('contact');return false">Book Free Consultation</a>
+    </div>
+  </section>
+  <div id="services-footer"></div>
+</div>
+
+<!-- ══════════════ TECHNOLOGIES PAGE ══════════════ -->
+<div class="page" id="page-technologies">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Technologies</span></div>
+      <div class="ih-badge">Our Tech Stack</div>
+      <h1>Cutting-Edge <strong>Technologies</strong> We Master.</h1>
+      <p>We work with the latest and most reliable technologies to build fast, scalable, and future-proof digital products.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="sec-inner">
+      <div class="sl sr">Frontend</div>
+      <div class="tech-cat sr"></div>
+      <h2 class="st sr d1">Frameworks &<br><strong>Frontend Technologies.</strong></h2>
+      <div class="tech-grid">
+        <div class="tech-card sr"><span class="tech-ico">⚛️</span><h4>React.js</h4><p>Component-based UIs with blazing fast performance</p></div>
+        <div class="tech-card sr d1"><span class="tech-ico">🔼</span><h4>Next.js</h4><p>SSR/SSG for SEO-optimized web applications</p></div>
+        <div class="tech-card sr d2"><span class="tech-ico">🅰️</span><h4>Angular</h4><p>Enterprise-grade frontend applications</p></div>
+        <div class="tech-card sr d3"><span class="tech-ico">🐦</span><h4>Flutter</h4><p>Cross-platform mobile apps from one codebase</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <section class="section" style="background:var(--ink2)">
+    <div class="sec-inner">
+      <div class="sl sr">Backend & Database</div>
+      <h2 class="st sr d1">Server-Side<br><strong>Powerhouses.</strong></h2>
+      <div class="tech-grid">
+        <div class="tech-card sr"><span class="tech-ico">🟩</span><h4>Node.js</h4><p>Scalable event-driven backend services</p></div>
+        <div class="tech-card sr d1"><span class="tech-ico">🐘</span><h4>PHP / Laravel</h4><p>Robust server-side development & APIs</p></div>
+        <div class="tech-card sr d2"><span class="tech-ico">🐍</span><h4>Python</h4><p>Data processing, automation & AI integration</p></div>
+        <div class="tech-card sr d3"><span class="tech-ico">🗄️</span><h4>MySQL / MongoDB</h4><p>Relational & NoSQL database management</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <section class="section">
+    <div class="sec-inner">
+      <div class="sl sr">Marketing Tools</div>
+      <h2 class="st sr d1">Platforms We<br><strong>Master Daily.</strong></h2>
+      <div class="tech-grid">
+        <div class="tech-card sr"><span class="tech-ico">🔍</span><h4>Google Ads</h4><p>Search, Shopping, Display & YouTube campaigns</p></div>
+        <div class="tech-card sr d1"><span class="tech-ico">📘</span><h4>Meta Business</h4><p>Facebook & Instagram advertising platform</p></div>
+        <div class="tech-card sr d2"><span class="tech-ico">📊</span><h4>Google Analytics</h4><p>GA4 setup, tracking & conversion analysis</p></div>
+        <div class="tech-card sr d3"><span class="tech-ico">🛒</span><h4>Shopify</h4><p>E-commerce store development & management</p></div>
+      </div>
+    </div>
+  </section>
+  <div id="technologies-footer"></div>
+</div>
+
+<!-- ══════════════ CONTACT PAGE ══════════════ -->
+<div class="page" id="page-contact">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Contact Us</span></div>
+      <div class="ih-badge">Get In Touch</div>
+      <h1>Let's Build<br><strong>Something Great Together.</strong></h1>
+      <p>Book a free strategy call or fill the form below. We respond within 24 hours.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="sec-inner">
+      <div class="contact-layout">
+        <div>
+          <h3 class="sr" style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:16px">We'd Love to Hear<br><strong>From You.</strong></h3>
+          <p class="sr d1" style="font-size:15px;color:var(--muted);line-height:1.9;font-weight:300">Whether you have a project in mind, want a free audit of your existing campaigns, or just want to explore how we can help — reach out. No obligation, no sales pitch.</p>
+          <div class="c-detail sr d2"><div class="c-ico">📞</div><div><h4>Call Us</h4><p>+91 9915996623 <br>Mon–Sat, 10am–7pm</p></div></div>
+          <div class="c-detail sr d4"><div class="c-ico">💬</div><div><h4>WhatsApp</h4><p>+91 9915996623 <br>Quick chat & instant response</p></div></div>
+          <div class="c-detail sr" style="margin-top:0"><div class="c-ico">📍</div><div><h4>Office</h4><p>Mohali / Chandigarh, Punjab<br>Serving clients across India</p></div></div>
+        </div>
+        <div class="sr d1">
+          <div class="contact-form">
+            <div class="form-row">
+              <div class="form-group"><label>Full Name *</label><input type="text" placeholder="Your full name"></div>
+              <div class="form-group"><label>Phone Number *</label><input type="tel" placeholder="+91 00000 00000"></div>
+            </div>
+            <div class="form-group"><label>Email Address *</label><input type="email" placeholder="your@email.com"></div>
+            <div class="form-group"><label>Business Name</label><input type="text" placeholder="Your company name"></div>
+            <div class="form-group"><label>Service Needed *</label>
+              <select>
+                <option value="">Select a service</option>
+                <option>Google Ads / PPC</option>
+                <option>Meta Ads (Facebook/Instagram)</option>
+                <option>SEO Services</option>
+                <option>Lead Generation</option>
+                <option>Web Development</option>
+                <option>App Development</option>
+                <option>E-Commerce Marketing</option>
+                <option>Complete Digital Marketing</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Timeline</label>
+                <select>
+                  <option>Immediately</option>
+                  <option>Within 2 weeks</option>
+                  <option>Within 1 month</option>
+                  <option>Flexible</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Currently Running Ads?</label>
+                <select><option>Yes</option><option>No</option><option>Stopped Earlier</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your project, goals, and any specific requirements..."></textarea></div>
+            <p class="form-note">By submitting this form you agree to our Privacy Policy. We will never share your data.</p>
+            <button class="btn-gold" style="width:100%;font-size:12px;padding:18px;letter-spacing:2px" onclick="alert('Thank you! We will contact you within 24 hours.')">Send Message →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="contact-footer"></div>
+</div>
+
+<!-- ══════════════ PRIVACY POLICY ══════════════ -->
+<div class="page" id="page-privacy">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Privacy Policy</span></div>
+      <div class="ih-badge">Legal</div>
+      <h1><strong>Privacy Policy</strong></h1>
+      <p>Last updated: January 2026</p>
+    </div>
+  </div>
+  <div class="legal-content">
+    <p class="last-updated">Effective Date: January 1, 2026</p>
+    <p>Welcome to VRmedia Media ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website VRmedia.in or engage our services.</p>
+    <h2>1. Information We Collect</h2>
+    <p>We collect information you voluntarily provide when you:</p>
+    <ul>
+      <li>Fill out our contact or inquiry form</li>
+      <li>Call or email us directly</li>
+      <li>Subscribe to our newsletter or communications</li>
+      <li>Engage our digital marketing or IT services</li>
+    </ul>
+    <p>This information may include your name, email address, phone number, business name, website URL, and project details. We also automatically collect certain information when you visit our website, including your IP address, browser type, pages visited, and referring URLs through cookies and analytics tools like Google Analytics.</p>
+    <h2>2. How We Use Your Information</h2>
+    <p>We use the information we collect to:</p>
+    <ul>
+      <li>Respond to your inquiries and provide requested services</li>
+      <li>Send you project updates, reports, and communications</li>
+      <li>Improve our website, services, and marketing strategies</li>
+      <li>Comply with legal obligations and protect our rights</li>
+      <li>Send promotional communications (only with your consent)</li>
+    </ul>
+    <h2>3. Sharing Your Information</h2>
+    <p>We do not sell, rent, or trade your personal information to third parties. We may share your information with trusted service providers who assist us in operating our business (such as email platforms, analytics tools, and CRM software) under strict confidentiality agreements. We may also disclose information when required by law.</p>
+    <h2>4. Cookies & Tracking</h2>
+    <p>Our website uses cookies to enhance your browsing experience. These include essential cookies (required for website function), analytics cookies (to understand traffic), and marketing cookies (for retargeting). You can control cookie preferences through your browser settings. Disabling certain cookies may affect website functionality.</p>
+    <h2>5. Data Security</h2>
+    <p>We implement industry-standard security measures including SSL encryption, secure servers, and restricted access to protect your personal data. However, no method of internet transmission is 100% secure, and we cannot guarantee absolute security.</p>
+    <h2>6. Data Retention</h2>
+    <p>We retain your personal information for as long as necessary to fulfill the purposes outlined in this policy, provide our services, and comply with legal requirements. Client project data is retained for a minimum of 3 years after project completion.</p>
+    <h2>7. Your Rights</h2>
+    <h2>8. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy periodically. Changes will be posted on this page with an updated effective date. Continued use of our services after changes constitutes acceptance of the updated policy.</p>
+    <h2>9. Contact Us</h2>
+  </div>
+  <div id="privacy-footer"></div>
+</div>
+
+<!-- ══════════════ TERMS & CONDITIONS ══════════════ -->
+<div class="page" id="page-terms">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Terms & Conditions</span></div>
+      <div class="ih-badge">Legal</div>
+      <h1><strong>Terms & Conditions</strong></h1>
+    </div>
+  </div>
+  <div class="legal-content">
+    <p class="last-updated">Effective Date: January 1, 2026</p>
+    <p>These Terms and Conditions govern your use of VRmedia  website and services. By accessing our website or engaging our services, you agree to be bound by these terms.</p>
+    <h2>1. Services</h2>
+    <p>VR Media provides digital marketing services including Google Ads, Meta Ads, SEO, lead generation, web development, app development, and related IT services. Specific deliverables, timelines, and pricing are outlined in individual service agreements or proposals.</p>
+    <h2>2. Client Responsibilities</h2>
+    <ul>
+      <li>Provide accurate and complete information for campaigns and projects</li>
+      <li>Grant necessary access to ad accounts, analytics, and platforms</li>
+      <li>Timely review and approval of deliverables as per agreed timelines</li>
+      <li>Make payments as per agreed schedule and invoicing terms</li>
+      <li>Comply with all applicable laws and platform advertising policies</li>
+    </ul>
+    <h2>3. Payment Terms</h2>
+    <p>Payment terms are defined in individual service agreements. Generally, digital marketing services are billed monthly in advance. Development projects require a 50% advance before work commences, with the balance due on completion. All prices are exclusive of GST unless otherwise stated.</p>
+    <h2>4. Intellectual Property</h2>
+    <p>All creative work, code, designs, and strategies produced by VRmedia  remain our intellectual property until full payment is received. Upon receipt of full payment, clients receive full ownership of deliverables. Our pre-existing tools, frameworks, and methodologies remain our property at all times.</p>
+    <h2>5. Confidentiality</h2>
+    <p>Both parties agree to keep confidential all business information, strategies, and data shared during the engagement. This obligation continues for 2 years after project completion.</p>
+    <h2>6. Limitation of Liability</h2>
+    <p>VR Media's liability is limited to the fees paid for the specific service in question. We are not liable for indirect, incidental, or consequential damages. We do not guarantee specific advertising results as performance depends on market conditions, competition, and factors outside our control.</p>
+    <h2>7. Termination</h2>
+    <p>Either party may terminate services with 30 days written notice. Fees paid for services already rendered are non-refundable. Ad spend already committed cannot be refunded after campaigns are live.</p>
+    <h2>8. Governing Law</h2>
+    <p>These terms are governed by Indian law. Any disputes will be subject to the jurisdiction of courts in Chandigarh, Punjab, India.</p>
+    <h2>9. Contact</h2>
+    <p>For any queries:  | +91 9915996623</p>
+  </div>
+  <div id="terms-footer"></div>
+</div>
+
+<!-- ══════════════ COOKIE POLICY ══════════════ -->
+<div class="page" id="page-cookie">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Cookie Policy</span></div>
+      <div class="ih-badge">Legal</div>
+      <h1><strong>Cookie Policy</strong></h1>
+    </div>
+  </div>
+  <div class="legal-content">
+    <p class="last-updated">Effective Date: January 1, 2026</p>
+    <p>This Cookie Policy explains how VR Media uses cookies and similar tracking technologies on our website VRmedia.in.</p>
+    <h2>What Are Cookies?</h2>
+    <p>Cookies are small text files stored on your device when you visit a website. They help websites remember your preferences, understand how you interact with the site, and improve your browsing experience.</p>
+    <h2>Types of Cookies We Use</h2>
+    <h3>Essential Cookies</h3>
+    <p>These are required for the website to function properly. They enable core features like navigation and access to secure areas. These cannot be disabled.</p>
+    <h3>Analytics Cookies</h3>
+    <p>We use Google Analytics to understand how visitors interact with our website — which pages are most visited, how long visitors stay, and where they come from. This helps us improve our content and user experience. Data is anonymized and aggregated.</p>
+    <h3>Marketing & Retargeting Cookies</h3>
+    <p>We use Google Ads and Meta Pixel cookies to show relevant ads to people who have visited our website. These cookies track your browsing behaviour across websites to serve you relevant advertising.</p>
+    <h2>Managing Cookies</h2>
+    <p>You can control cookies through your browser settings. Most browsers allow you to refuse cookies, delete existing cookies, or be notified when cookies are set. Note that disabling certain cookies may affect website functionality. You can also opt out of Google Analytics tracking at tools.google.com/dlpage/gaoptout.</p>
+    <h2>Third-Party Cookies</h2>
+    <p>Our website may contain links to third-party websites. These sites have their own cookie policies which we do not control. We recommend reviewing their policies before interacting with third-party sites.</p>
+    <h2>Updates to This Policy</h2>
+    <p>We may update this Cookie Policy from time to time. Changes will be posted on this page with an updated date.</p>
+    <h2>Contact</h2>
+  </div>
+  <div id="cookie-footer"></div>
+</div>
+
+<!-- ══════════════ DISCLAIMER ══════════════ -->
+<div class="page" id="page-disclaimer">
+  <div class="inner-hero">
+    <div class="inner-hero-inner">
+      <div class="breadcrumb">Home <span>/ Disclaimer</span></div>
+      <div class="ih-badge">Legal</div>
+      <h1><strong>Disclaimer</strong></h1>
+    </div>
+  </div>
+  <div class="legal-content">
+    <p class="last-updated">Effective Date: January 1, 2026</p>
+    <h2>General Disclaimer</h2>
+    <p>The information provided on VRmedia.in is for general informational purposes only. While we strive to keep information accurate and up to date, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, or suitability of the information.</p>
+    <h2>No Guarantee of Results</h2>
+    <p>Digital marketing results vary significantly based on industry, competition, budget, market conditions, and other factors beyond our control. Any case studies, testimonials, or results mentioned on this website represent specific client outcomes and are not guarantees of future results. Past performance does not guarantee future performance.</p>
+    <h2>Third-Party Links</h2>
+    <p>Our website may contain links to third-party websites. These links are provided for convenience only. We have no control over the content, privacy policies, or practices of third-party sites and accept no responsibility for them.</p>
+    <h2>Platform Policies</h2>
+    <p>Digital advertising on platforms like Google and Meta is subject to each platform's terms, policies, and algorithm changes. We are not responsible for platform policy changes that may affect campaign performance or account status.</p>
+    <h2>Professional Advice</h2>
+    <p>Content on this website does not constitute professional financial, legal, or business advice. For specific advice related to your business, please consult qualified professionals.</p>
+    <h2>Limitation of Liability</h2>
+    <p>To the fullest extent permitted by law, VR Media shall not be liable for any direct, indirect, incidental, or consequential losses arising from use of this website or reliance on its content.</p>
+    <h2>Contact</h2>
+    <p>Questions about this disclaimer? Reach us at | +91 9915996623</p>
+  </div>
+  <div id="disclaimer-footer"></div>
+</div>
+
+<!-- FOOTER TEMPLATE (injected by JS) -->
+<template id="footer-tpl">
+  <footer>
+    <div class="ft">
+      <div class="ft-top">
+        <div class="fb">
+          <a href="#" class="logo-link" onclick="nav('home');return false">VRmedia<em>.</em></a>
+          <p>Performance Marketing & Full-Stack IT Solutions — helping ambitious brands build, market, and scale across India.</p>
+          <div class="f-soc">
+            <a href="tel:" class="f-s">☎</a>
+            <a href="mailto:" class="f-s">✉</a>
+            <a href="https://wa.me/+91" class="f-s">W</a>
+          </div>
+        </div>
+        <div class="fc"><h5>Services</h5><ul>
+          <li><a href="#" onclick="nav('services');return false">Google Ads</a></li>
+          <li><a href="#" onclick="nav('services');return false">Meta Ads</a></li>
+          <li><a href="#" onclick="nav('services');return false">Lead Generation</a></li>
+          <li><a href="#" onclick="nav('services');return false">SEO</a></li>
+          <li><a href="#" onclick="nav('services');return false">Web Development</a></li>
+          <li><a href="#" onclick="nav('services');return false">App Development</a></li>
+        </ul></div>
+        <div class="fc"><h5>Company</h5><ul>
+          <li><a href="#" onclick="nav('home');return false">Home</a></li>
+          <li><a href="#" onclick="nav('about');return false">About Us</a></li>
+          <li><a href="#" onclick="nav('technologies');return false">Technologies</a></li>
+          <li><a href="#" onclick="nav('contact');return false">Contact Us</a></li>
+        </ul></div>
+        <div class="fc"><h5>Legal</h5><ul>
+          <li><a href="#" onclick="nav('privacy');return false">Privacy Policy</a></li>
+          <li><a href="#" onclick="nav('terms');return false">Terms & Conditions</a></li>
+          <li><a href="#" onclick="nav('cookie');return false">Cookie Policy</a></li>
+          <li><a href="#" onclick="nav('disclaimer');return false">Disclaimer</a></li>
+        </ul></div>
+      </div>
+      <div class="f-div"></div>
+      <div class="f-bot">
+        <p>© 2026 VR Media. Crafted with care in <span class="g">Chandigarh</span>.</p>
+        <p>+91 9915996623 </p>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'), ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR)})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,input,select,textarea,.sc,.tcard,.rs,.team-card,.val-card,.svc-full-card,.tech-card,.c-detail,.pill')){document.body.classList.add('link-hover')}else{document.body.classList.remove('link-hover')}});
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>{document.getElementById('mainNav').classList.toggle('solid',window.scrollY>60)});
+
+/* ── INJECT FOOTERS ── */
+const tpl=document.getElementById('footer-tpl').content;
+['home','about','services','technologies','contact','privacy','terms','cookie','disclaimer'].forEach(p=>{
+  const el=document.getElementById(p+'-footer');
+  if(el) el.appendChild(tpl.cloneNode(true));
+});
+
+/* ── PAGE NAV ── */
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el){el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+  document.querySelectorAll('.nav-ul a').forEach(a=>{
+    a.classList.toggle('active-link',a.dataset.page===page);
+  });
+  setTimeout(initSR,100);
+}
+
+/* ── MOBILE MENU ── */
+function toggleMob(){document.getElementById('mobMenu').classList.toggle('open')}
+function closeMob(){document.getElementById('mobMenu').classList.remove('open')}
+
+/* ── SCROLL REVEAL ── */
+function initSR(){
+  const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('v')}),{threshold:.1});
+  document.querySelectorAll('.page.active .sr:not(.v)').forEach(el=>obs.observe(el));
+}
+initSR();
+
+/* ── PARTICLES ── */
+const pc=document.getElementById('particles');
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;top:${60+Math.random()*40}%;animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*8}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px`;
+  pc.appendChild(p);
+}
+
+/* ── COUNTER ANIM ── */
+function animNums(){
+  document.querySelectorAll('.hstat-num').forEach(el=>{
+    const txt=el.textContent;
+    const num=parseFloat(txt.replace(/[^0-9.]/g,''));
+    const suffix=txt.replace(/[0-9.]/g,'');
+    if(!num) return;
+    let s=0,dur=1800,step=num/(dur/16);
+    const t=setInterval(()=>{
+      s+=step;
+      if(s>=num){el.innerHTML=txt;clearInterval(t);}
+      else el.innerHTML=Math.floor(s)+suffix;
+    },16);
+  });
+}
+setTimeout(animNums,1200);
+</script>
+</body>
+</html>
